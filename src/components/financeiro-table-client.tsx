@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation"
-import { useCallback, useTransition, useState, useEffect, useRef } from "react"
+import { useCallback, useTransition, useState, useEffect, useRef, useMemo } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -26,6 +26,19 @@ interface Filters {
   orderDir:  OrderDir
 }
 
+interface TableColumnRow {
+  id: string
+  table_key: string
+  column_key: string
+  label: string
+  is_visible: boolean
+  display_order: number
+  // Enriquecidos por getTableSettings a partir do catálogo estático
+  // (TABLE_COLUMNS.financeiro em lib/table-columns.ts).
+  field_type?: "text" | "boolean" | "file"
+  sortable?: boolean
+}
+
 interface Props {
   initialPayments: any[]
   totalCount:      number
@@ -33,6 +46,7 @@ interface Props {
   currentPage:     number
   pageSize:        number
   initialFilters:  Filters
+  initialColumnsConfig: TableColumnRow[]
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -54,6 +68,59 @@ function formatBRL(value: number | string): string {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
+// Registro de colunas — cada column_key sabe renderizar sua própria célula.
+// Não precisa de sortKey separado: column.sortable já vem certo do catálogo
+// estático (TABLE_COLUMNS.financeiro), e as únicas 4 chaves marcadas como
+// sortable ali (nome, amount, due_date, payment_date) já batem 1:1 com o
+// tipo OrderBy usado pela ordenação server-side.
+// ──────────────────────────────────────────────────────────────────────────────
+const COLUMN_REGISTRY: Record<string, (payment: any) => React.ReactNode> = {
+  nome: (payment) => payment.students?.full_name ?? "Aluno removido",
+  descricao: (payment) => (
+    <div className="flex items-center gap-2">
+      <span className="text-foreground">{payment.title}</span>
+      {payment.type === "extra" && (
+        <span className="text-[9px] font-black uppercase tracking-wider text-foreground bg-muted px-1.5 py-0.5 rounded-sm">
+          Extra
+        </span>
+      )}
+    </div>
+  ),
+  amount: (payment) => formatBRL(payment.amount),
+  due_date: (payment) => formatDate(payment.due_date),
+  payment_date: (payment) => formatDate(payment.payment_date),
+  status: (payment) =>
+    payment.status === "paid" ? (
+      <span className="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded">
+        Pago
+      </span>
+    ) : (
+      <span className="inline-block bg-rose-100 text-rose-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded">
+        Pendente
+      </span>
+    ),
+}
+
+// Classe de célula por coluna — mesmo espírito do CELL_CLASSNAMES em
+// alunos-table-client.tsx. Chaves fora daqui usam o default.
+const DEFAULT_CELL_CLASS = "text-muted-foreground"
+const CELL_CLASSNAMES: Record<string, string> = {
+  nome: "font-medium text-foreground",
+  amount: "font-bold text-foreground",
+  status: "text-center",
+}
+function cellClassName(columnKey: string) {
+  if (CELL_CLASSNAMES[columnKey]) return CELL_CLASSNAMES[columnKey]
+  if (columnKey === "payment_date") return `${DEFAULT_CELL_CLASS} text-center`
+  return DEFAULT_CELL_CLASS
+}
+
+function renderCell(columnKey: string, payment: any): React.ReactNode {
+  const renderer = COLUMN_REGISTRY[columnKey]
+  return renderer ? renderer(payment) : "-"
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 // Componente
 // ──────────────────────────────────────────────────────────────────────────────
 
@@ -64,6 +131,7 @@ export function FinanceiroTableClient({
   currentPage,
   pageSize,
   initialFilters,
+  initialColumnsConfig,
 }: Props) {
   const router      = useRouter()
   const pathname    = usePathname()
@@ -79,6 +147,14 @@ export function FinanceiroTableClient({
   useEffect(() => {
     setLocalNome(initialFilters.nome)
   }, [initialFilters.nome])
+
+  // Só colunas visíveis, na ordem definida pelo admin em
+  // /admin/configuracoes/tabela-financeiro.
+  const visibleColumns = useMemo(() => {
+    return [...initialColumnsConfig]
+      .filter((c) => c.is_visible)
+      .sort((a, b) => a.display_order - b.display_order)
+  }, [initialColumnsConfig])
 
   // ── Atualiza a URL com novos parâmetros ────────────────────────────────────
   const updateParams = useCallback(
@@ -137,11 +213,11 @@ export function FinanceiroTableClient({
 
   function SortIcon({ column }: { column: OrderBy }) {
     if (initialFilters.orderBy !== column) {
-      return <ArrowUpDown className="h-3 w-3 text-slate-400" />
+      return <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
     }
     return initialFilters.orderDir === "asc"
-      ? <ArrowUp className="h-3 w-3 text-black" />
-      : <ArrowDown className="h-3 w-3 text-black" />
+      ? <ArrowUp className="h-3 w-3 text-foreground" />
+      : <ArrowDown className="h-3 w-3 text-foreground" />
   }
 
   function SortableHead({ column, children, className }: { column: OrderBy; children: React.ReactNode; className?: string }) {
@@ -150,7 +226,7 @@ export function FinanceiroTableClient({
         <button
           type="button"
           onClick={() => toggleSort(column)}
-          className="flex items-center gap-1 font-bold text-slate-700 hover:text-black transition-colors"
+          className="flex items-center gap-1 font-bold text-foreground hover:text-foreground transition-colors"
           title="Ordenar"
         >
           {children}
@@ -165,32 +241,32 @@ export function FinanceiroTableClient({
     <div className="space-y-6">
 
       {/* ── Barra de Filtros ── */}
-      <div className="bg-white p-4 border border-slate-300 shadow-sm flex flex-col md:flex-row gap-4 flex-wrap">
+      <div className="bg-card p-4 border border-border shadow-sm flex flex-col md:flex-row gap-4 flex-wrap">
 
         <div className="space-y-1 flex-1 min-w-[200px]">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Aluno</label>
+          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Aluno</label>
           <Input
             placeholder="Buscar por nome..."
             value={localNome}
             onChange={(e) => handleFilterChange("nome", e.target.value)}
-            className="bg-slate-50 border-slate-300 h-9 text-sm focus-visible:ring-black"
+            className="bg-muted border-border h-9 text-sm focus-visible:ring-foreground"
           />
         </div>
 
         <div className="space-y-1 w-full sm:w-40">
-          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Mês ref.</label>
+          <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Mês ref.</label>
           <div className="relative flex items-center">
             <Input
               type="month"
               value={initialFilters.mes}
               onChange={(e) => handleFilterChange("mes", e.target.value)}
-              className="bg-slate-50 border-slate-300 h-9 text-sm focus-visible:ring-black pr-7"
+              className="bg-muted border-border h-9 text-sm focus-visible:ring-foreground pr-7"
             />
             {initialFilters.mes && (
               <button
                 type="button"
                 onClick={() => handleFilterChange("mes", "")}
-                className="absolute right-2 text-slate-400 hover:text-slate-700 transition-colors leading-none"
+                className="absolute right-2 text-muted-foreground hover:text-foreground transition-colors leading-none"
                 title="Limpar filtro de mês"
               >
                 ✕
@@ -200,12 +276,12 @@ export function FinanceiroTableClient({
         </div>
 
         <div className="space-y-1 w-full sm:w-40">
-          <label htmlFor="tipo-filter" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Tipo</label>
+          <label htmlFor="tipo-filter" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Tipo</label>
           <select
             id="tipo-filter"
             value={initialFilters.tipo}
             onChange={(e) => handleFilterChange("tipo", e.target.value)}
-            className="flex h-9 w-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-black"
+            className="flex h-9 w-full border border-border bg-muted px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-foreground"
           >
             <option value="">Todos</option>
             <option value="monthly">Mensalidade</option>
@@ -214,12 +290,12 @@ export function FinanceiroTableClient({
         </div>
 
         <div className="space-y-1 w-full sm:w-40">
-          <label htmlFor="status-filter" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Situação</label>
+          <label htmlFor="status-filter" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Situação</label>
           <select
             id="status-filter"
             value={initialFilters.status}
             onChange={(e) => handleFilterChange("status", e.target.value)}
-            className="flex h-9 w-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-black"
+            className="flex h-9 w-full border border-border bg-muted px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-foreground"
           >
             <option value="">Todos</option>
             <option value="pending">Pendente</option>
@@ -228,13 +304,13 @@ export function FinanceiroTableClient({
         </div>
 
         <div className="space-y-1 w-full sm:w-48">
-          <label htmlFor="orderby-filter" className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Ordenar por</label>
+          <label htmlFor="orderby-filter" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Ordenar por</label>
           <div className="flex gap-1">
             <select
               id="orderby-filter"
               value={initialFilters.orderBy}
               onChange={(e) => updateParams({ orderBy: e.target.value as OrderBy, orderDir: initialFilters.orderDir })}
-              className="flex h-9 w-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-black"
+              className="flex h-9 w-full border border-border bg-muted px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-foreground"
             >
               <option value="due_date">Vencimento</option>
               <option value="payment_date">Data de pagamento</option>
@@ -244,7 +320,7 @@ export function FinanceiroTableClient({
             <button
               type="button"
               onClick={() => updateParams({ orderBy: initialFilters.orderBy, orderDir: initialFilters.orderDir === "asc" ? "desc" : "asc" })}
-              className="flex items-center justify-center h-9 w-9 shrink-0 border border-slate-300 bg-slate-50 hover:bg-slate-200 transition-colors"
+              className="flex items-center justify-center h-9 w-9 shrink-0 border border-border bg-muted hover:bg-muted transition-colors"
               title={initialFilters.orderDir === "asc" ? "Ordem crescente" : "Ordem decrescente"}
             >
               {initialFilters.orderDir === "asc" ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
@@ -254,14 +330,14 @@ export function FinanceiroTableClient({
 
         {/* Indicador de carregamento */}
         {isPending && (
-          <div className="self-end pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-pulse">
+          <div className="self-end pb-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest animate-pulse">
             Carregando...
           </div>
         )}
       </div>
 
       {/* ── Sumário ── */}
-      <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+      <div className="flex items-center justify-between text-xs text-muted-foreground font-medium px-1">
         <span>
           {totalCount === 0
             ? "Nenhum registro encontrado"
@@ -276,30 +352,44 @@ export function FinanceiroTableClient({
       </div>
 
       {/* ── Tabela ── */}
-      <div className="border border-slate-300 bg-white overflow-x-auto shadow-sm">
+      <div className="border border-border bg-card overflow-x-auto shadow-sm">
         <Table className="whitespace-nowrap text-sm">
-          <TableHeader className="bg-slate-100 border-b border-slate-300">
-            <TableRow className="hover:bg-slate-100">
-              <TableHead className="w-12 border-r border-slate-300 px-3 py-2 font-bold text-slate-700 h-9 text-center">Nº</TableHead>
-              <SortableHead column="nome" className="border-r border-slate-300 px-3 py-2 h-9">Aluno</SortableHead>
-              <TableHead className="border-r border-slate-300 px-3 py-2 font-bold text-slate-700 h-9">Descrição</TableHead>
-              <SortableHead column="amount" className="border-r border-slate-300 px-3 py-2 h-9">Valor</SortableHead>
-              <SortableHead column="due_date" className="border-r border-slate-300 px-3 py-2 h-9">Vencimento</SortableHead>
-              <SortableHead column="payment_date" className="border-r border-slate-300 px-3 py-2 h-9">Data pag.</SortableHead>
-              <TableHead className="border-r border-slate-300 px-3 py-2 font-bold text-slate-700 h-9 text-center">Status</TableHead>
-              <TableHead className="px-3 py-2 font-bold text-slate-700 h-9 text-center bg-slate-200 sticky right-0 z-10">Ações</TableHead>
+          <TableHeader className="bg-muted border-b border-border">
+            <TableRow className="hover:bg-muted">
+              <TableHead className="w-12 border-r border-border px-3 py-2 font-bold text-foreground h-9 text-center">Nº</TableHead>
+
+              {visibleColumns.map((column) =>
+                column.sortable ? (
+                  <SortableHead
+                    key={column.id}
+                    column={column.column_key as OrderBy}
+                    className="border-r border-border px-3 py-2 h-9"
+                  >
+                    {column.label}
+                  </SortableHead>
+                ) : (
+                  <TableHead
+                    key={column.id}
+                    className="border-r border-border px-3 py-2 font-bold text-foreground h-9"
+                  >
+                    {column.label}
+                  </TableHead>
+                )
+              )}
+
+              <TableHead className="px-3 py-2 font-bold text-foreground h-9 text-center bg-muted sticky right-0 z-10">Ações</TableHead>
             </TableRow>
           </TableHeader>
 
           <TableBody>
             {initialPayments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12 text-slate-400 font-medium">
+                <TableCell colSpan={visibleColumns.length + 2} className="text-center py-12 text-muted-foreground font-medium">
                   <div className="space-y-3">
                     <p>Nenhum registro encontrado com estes filtros.</p>
                     <button
                       onClick={() => updateParams({ nome: "", status: "", tipo: "", page: "1" })}
-                      className="text-xs font-bold text-black underline underline-offset-2 hover:no-underline"
+                      className="text-xs font-bold text-foreground underline underline-offset-2 hover:no-underline"
                     >
                       Limpar filtros
                     </button>
@@ -314,52 +404,22 @@ export function FinanceiroTableClient({
                 return (
                   <TableRow
                     key={payment.id}
-                    className="hover:bg-slate-200 transition-colors border-b border-slate-200 group/row"
+                    className="hover:bg-muted transition-colors border-b border-border group/row"
                   >
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 font-bold text-xs text-slate-400 text-center">
+                    <TableCell className="border-r border-border px-3 py-1.5 font-bold text-xs text-muted-foreground text-center">
                       {sequentialNumber}
                     </TableCell>
 
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 font-medium text-slate-900">
-                      {payment.students?.full_name ?? "Aluno removido"}
-                    </TableCell>
+                    {visibleColumns.map((column) => (
+                      <TableCell
+                        key={column.id}
+                        className={`border-r border-border px-3 py-1.5 ${cellClassName(column.column_key)}`}
+                      >
+                        {renderCell(column.column_key, payment)}
+                      </TableCell>
+                    ))}
 
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-700">{payment.title}</span>
-                        {payment.type === "extra" && (
-                          <span className="text-[9px] font-black uppercase tracking-wider text-black bg-slate-200 px-1.5 py-0.5 rounded-sm">
-                            Extra
-                          </span>
-                        )}
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 font-bold text-slate-800">
-                      {formatBRL(payment.amount)}
-                    </TableCell>
-
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 text-slate-600">
-                      {formatDate(payment.due_date)}
-                    </TableCell>
-
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 text-center text-slate-600">
-                      {formatDate(payment.payment_date)}
-                    </TableCell>
-
-                    <TableCell className="border-r border-slate-200 px-3 py-1.5 text-center">
-                      {payment.status === "paid" ? (
-                        <span className="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded">
-                          Pago
-                        </span>
-                      ) : (
-                        <span className="inline-block bg-rose-100 text-rose-800 text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded">
-                          Pendente
-                        </span>
-                      )}
-                    </TableCell>
-
-                    <TableCell className="px-3 py-1.5 text-center bg-white sticky right-0 shadow-[-4px_0_6px_-1px_rgb(0,0,0,0.05)] border-l border-slate-200 group-hover/row:bg-slate-200 transition-colors">
+                    <TableCell className="px-3 py-1.5 text-center bg-card sticky right-0 shadow-[-4px_0_6px_-1px_rgb(0,0,0,0.05)] border-l border-border group-hover/row:bg-muted transition-colors">
                       <div className="flex items-center justify-center gap-2">
                         {payment.status === "pending" ? (
                           <>
@@ -378,12 +438,12 @@ export function FinanceiroTableClient({
                                 href={payment.receipt_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center justify-center rounded border border-slate-300 bg-slate-50 text-slate-700 px-3 py-1 text-[10px] font-bold hover:bg-slate-200 transition-colors uppercase tracking-wider"
+                                className="inline-flex items-center justify-center rounded border border-border bg-muted text-foreground px-3 py-1 text-[10px] font-bold hover:bg-muted transition-colors uppercase tracking-wider"
                               >
                                 Comprovante
                               </a>
                             ) : (
-                              <span className="text-xs text-slate-400 font-mono">—</span>
+                              <span className="text-xs text-muted-foreground font-mono">—</span>
                             )}
                           </>
                         )}
@@ -400,7 +460,7 @@ export function FinanceiroTableClient({
       {/* ── Paginação ── */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-muted-foreground font-medium">
             Mostrando {(currentPage - 1) * pageSize + 1}–
             {Math.min(currentPage * pageSize, totalCount)} de {totalCount}
           </p>
@@ -426,7 +486,7 @@ export function FinanceiroTableClient({
               }, [])
               .map((item, idx) =>
                 item === "…" ? (
-                  <span key={`ellipsis-${idx}`} className="px-2 text-slate-400 text-sm">…</span>
+                  <span key={`ellipsis-${idx}`} className="px-2 text-muted-foreground text-sm">…</span>
                 ) : (
                   <Button
                     key={item}
@@ -436,7 +496,7 @@ export function FinanceiroTableClient({
                     disabled={isPending}
                     className={[
                       "h-8 w-8 p-0 text-xs font-bold",
-                      item === currentPage ? "bg-black text-white hover:bg-slate-800" : "",
+                      item === currentPage ? "bg-foreground text-background hover:bg-foreground" : "",
                     ].join(" ")}
                   >
                     {item}

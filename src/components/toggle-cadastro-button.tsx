@@ -33,7 +33,7 @@ export function ToggleCadastroButton({ studentId, isCadastroIncompleto }: { stud
       className={`rounded-xl border-2 font-bold uppercase tracking-widest text-[10px] h-10 px-4 transition-colors shrink-0 ${
         isCadastroIncompleto 
           ? "border-amber-500 text-amber-600 hover:bg-amber-600 hover:text-white" 
-          : "border-slate-300 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+          : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
       }`}
     >
       {loading ? "Atualizando..." : isCadastroIncompleto ? "⚠️ Ficha Incompleta" : "✅ Ficha Completa"}

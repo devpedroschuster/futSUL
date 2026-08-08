@@ -110,7 +110,7 @@ export function DynamicStudentForm({ fields }: { fields: Field[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-4 border rounded-lg bg-white">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-4 border rounded-lg bg-card">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {fields.map((field) => (
           <div key={field.id} className="flex flex-col gap-2">
@@ -166,7 +166,7 @@ export function DynamicStudentForm({ fields }: { fields: Field[] }) {
                 rules={{ required: field.is_required }}
                 render={({ field: ctrl }) => (
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">@</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold pointer-events-none">@</span>
                     <Input
                       id={field.field_name}
                       placeholder="usuario.do.instagram"
@@ -189,7 +189,7 @@ export function DynamicStudentForm({ fields }: { fields: Field[] }) {
           </div>
         ))}
       </div>
-      <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold uppercase tracking-widest h-12">Cadastrar Aluno</Button>
+      <Button type="submit" className="w-full h-12 rounded-xl font-bold uppercase tracking-widest">Cadastrar Aluno</Button>
     </form>
   )
 }

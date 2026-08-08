@@ -60,7 +60,7 @@ export function DeletePaymentButton({ paymentId, paymentTitle }: Props) {
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-2">
             {paymentTitle && (
-              <span className="block font-semibold text-slate-800">
+              <span className="block font-semibold text-foreground">
                 "{paymentTitle}"
               </span>
             )}

@@ -64,7 +64,7 @@ function InstagramInput({ fieldName, defaultValue, disabled, className }: {
 
   return (
     <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold pointer-events-none">@</span>
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold pointer-events-none">@</span>
       <Input
         name={fieldName}
         value={value}
@@ -165,13 +165,13 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
       <fieldset disabled={!isEditing} className="grid grid-cols-1 md:grid-cols-2 gap-6 disabled:opacity-70 transition-opacity">
         
         <div className="space-y-2">
-          <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">Nome Completo</Label>
+          <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">Nome Completo</Label>
           <Input 
             key={`name-${student.full_name}`} 
             name="full_name" 
             defaultValue={student.full_name || ""} 
             required 
-            className="rounded-xl border-slate-300 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-50" 
+            className="rounded-xl border-border focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-muted" 
           />
         </div>
         
@@ -192,7 +192,7 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
             return (
               <div key={field.id} className="space-y-2">
                 <div className="flex justify-between items-center mb-2">
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">{field.label}</Label>
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">{field.label}</Label>
                   
                   {currentFileUrl && (
                     <a href={currentFileUrl} target="_blank" rel="noreferrer" className="text-[10px] text-blue-600 underline font-bold uppercase tracking-wider hover:text-blue-800">
@@ -205,7 +205,7 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
                   type="file" 
                   name={field.field_name} 
                   accept="image/*,.pdf"
-                  className="rounded-xl border-slate-300 focus-visible:ring-emerald-600 cursor-pointer text-xs text-slate-500 file:mr-4 file:bg-slate-200 file:text-slate-700 file:border-0 file:rounded-md file:px-3 file:py-1 file:text-[10px] file:font-black file:uppercase hover:file:bg-slate-300 transition-colors disabled:cursor-not-allowed disabled:opacity-50" 
+                  className="rounded-xl border-border focus-visible:ring-primary cursor-pointer text-xs text-muted-foreground file:mr-4 file:bg-muted file:text-foreground file:border-0 file:rounded-md file:px-3 file:py-1 file:text-[10px] file:font-black file:uppercase hover:file:bg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50" 
                 />
               </div>
             )
@@ -217,7 +217,7 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
             return (
               <div key={field.id} className="space-y-2">
                 <div className="flex justify-between items-center mb-2">
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">{field.label}</Label>
+                  <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">{field.label}</Label>
                   {currentHandle && (
                     <span
                       className="text-xs font-bold text-pink-600 select-all cursor-text"
@@ -231,7 +231,7 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
                   fieldName={field.field_name}
                   defaultValue={currentHandle || ''}
                   disabled={!isEditing}
-                  className="rounded-xl border-slate-300 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-50"
+                  className="rounded-xl border-border focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-muted"
                 />
               </div>
             )
@@ -241,12 +241,12 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
           if (isCPFField(field.field_name) || isPhoneField(field.field_name)) {
             return (
               <div key={field.id} className="space-y-2">
-                <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">{field.label}</Label>
+                <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">{field.label}</Label>
                 <MaskedInput
                   fieldName={field.field_name}
                   defaultValue={student.metadata?.[field.field_name] || ''}
                   disabled={!isEditing}
-                  className="rounded-xl border-slate-300 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-50"
+                  className="rounded-xl border-border focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-muted"
                 />
               </div>
             )
@@ -254,14 +254,14 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
 
           return (
             <div key={field.id} className="space-y-2">
-              <Label className="text-xs font-bold text-slate-500 uppercase tracking-widest ml-1">{field.label}</Label>
+              <Label className="text-xs font-bold text-muted-foreground uppercase tracking-widest ml-1">{field.label}</Label>
               <Input 
                 key={`${field.field_name}-${student.metadata?.[field.field_name] || 'empty'}`}
                 name={field.field_name} 
                 type={field.field_type === 'date' ? 'date' : field.field_type === 'number' ? 'number' : 'text'}
                 defaultValue={student.metadata?.[field.field_name] || ''} 
                 step={field.field_type === 'number' ? '0.01' : undefined}
-                className="rounded-xl border-slate-300 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-50" 
+                className="rounded-xl border-border focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-muted" 
               />
             </div>
           )
@@ -272,7 +272,7 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         <Button 
           type="button" 
           onClick={(e) => { e.preventDefault(); setIsEditing(true); }} 
-          className="w-full h-14 bg-black hover:bg-slate-800 text-white rounded-xl font-bold uppercase tracking-widest transition-colors mt-6"
+          className="w-full h-14 bg-foreground hover:bg-foreground text-background rounded-xl font-bold uppercase tracking-widest transition-colors mt-6"
         >
           Editar Ficha do Aluno
         </Button>
@@ -282,14 +282,14 @@ async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
             type="button" 
             variant="outline" 
             onClick={() => setIsEditing(false)} 
-            className="w-1/3 h-14 rounded-xl font-bold uppercase tracking-widest border-2 border-slate-300 text-slate-500 hover:bg-slate-100"
+            className="w-1/3 h-14 rounded-xl font-bold uppercase tracking-widest border-2 border-border text-muted-foreground hover:bg-muted"
           >
             Cancelar
           </Button>
           <Button 
             type="submit" 
             disabled={loading} 
-            className="w-2/3 h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold uppercase tracking-widest transition-colors"
+            className="w-2/3 h-14 rounded-xl font-bold uppercase tracking-widest"
           >
             {loading ? "Salvando Alterações..." : "Salvar e Fechar"}
           </Button>

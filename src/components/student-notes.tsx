@@ -11,8 +11,8 @@ import 'react-quill-new/dist/quill.snow.css'
 const ReactQuill = dynamic(() => import('react-quill-new'), {
   ssr: false,
   loading: () => (
-    <div className="h-[160px] rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center">
-      <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Carregando editor...</span>
+    <div className="h-[160px] rounded-xl border border-border bg-muted flex items-center justify-center">
+      <span className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Carregando editor...</span>
     </div>
   ),
 }) as any
@@ -75,9 +75,9 @@ export function StudentNotes({ studentId, initialNotes = "" }: StudentNotesProps
   }
 
   return (
-    <div className="pt-4 border-t border-slate-100 space-y-2">
+    <div className="pt-4 border-t border-border space-y-2">
       <div className="flex items-center justify-between mb-1">
-        <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">
+        <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">
           Anotações
         </p>
         {isDirty && (
@@ -92,7 +92,7 @@ export function StudentNotes({ studentId, initialNotes = "" }: StudentNotesProps
         )}
       </div>
 
-      <div className="student-notes-editor rounded-xl overflow-hidden border border-slate-200">
+      <div className="student-notes-editor rounded-xl overflow-hidden border border-border">
         <ReactQuill
           theme="snow"
           value={notes}
@@ -108,7 +108,7 @@ export function StudentNotes({ studentId, initialNotes = "" }: StudentNotesProps
         size="sm"
         disabled={isSaving || !isDirty}
         onClick={() => handleSave()}
-        className="w-full bg-slate-800 hover:bg-black text-white rounded-xl text-xs font-bold uppercase tracking-widest h-9 disabled:opacity-40 transition-all"
+        className="w-full bg-foreground hover:bg-foreground text-background rounded-xl text-xs font-bold uppercase tracking-widest h-9 disabled:opacity-40 transition-all"
       >
         {isSaving ? "Salvando..." : "Salvar Anotações"}
       </Button>

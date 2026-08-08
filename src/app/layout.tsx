@@ -11,8 +11,8 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "NSD - Gestão de Crew",
-  description: "Sistema de matrículas e financeiro da New School Dreams",
+  title: "FutSUL",
+  description: "Sistema de matrículas e financeiro da FutSUL",
   icons: {
     icon: '/vercel.svg',
   },

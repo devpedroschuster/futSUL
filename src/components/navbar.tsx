@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/admin/financeiro",  label: "Financeiro" },
   { href: "/admin/tarefas",     label: "Tarefas" },
   { href: "/aniversariantes",   label: "Aniversariantes" },
+  { href: "/admin/configuracoes", label: "Configurações" },
 ]
 
 export function NavBar() {
@@ -69,7 +70,7 @@ export function NavBar() {
         {/* Lado Direito: Usuário (hardcoded por ora — ver TODO no layout) */}
         <div className="hidden sm:block">
           <span className="rounded-full bg-sidebar-accent px-3 py-1 font-mono text-xs font-bold tracking-wider text-sidebar-foreground/70 uppercase">
-            LECA
+            Admin
           </span>
         </div>
 

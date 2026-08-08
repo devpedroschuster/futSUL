@@ -43,28 +43,28 @@ export default async function AniversariantesPublicPage() {
   const aniversariantesMesAtual = aniversariantesPorMes[mesAtualIndex];
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 font-sans">
+    <div className="min-h-screen bg-muted py-12 px-4 font-sans">
       <div className="max-w-5xl mx-auto space-y-12">
         
         <div className="text-center space-y-4">
           <div className="inline-flex items-center justify-center p-4 bg-emerald-100 rounded-full text-emerald-600 mb-4 shadow-sm">
             <CalendarHeart size={48} strokeWidth={1.5} />
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter uppercase">
+          <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tighter uppercase">
             Mural de Aniversários
           </h1>
-          <p className="text-lg text-slate-500 font-medium max-w-2xl mx-auto">
-            Acompanhe as datas especiais da nossa crew e não deixe de celebrar com a família NSD!
+          <p className="text-lg text-muted-foreground font-medium max-w-2xl mx-auto">
+            Acompanhe as datas especiais da nossa crew e não deixe de celebrar com a família FutSUL!
           </p>
         </div>
 
-        <div className="rounded-2xl border-2 border-emerald-500 ring-4 ring-emerald-50 flex flex-col overflow-hidden bg-white shadow-xl transform transition-all hover:scale-[1.01]">
+        <div className="rounded-2xl border-2 border-emerald-500 ring-4 ring-emerald-50 flex flex-col overflow-hidden bg-card shadow-xl transform transition-all hover:scale-[1.01]">
           <div className="p-6 md:p-8 border-b-2 bg-emerald-500 border-emerald-600 text-white flex flex-col sm:flex-row gap-4 justify-between items-center text-center sm:text-left">
             <div className="flex items-center gap-3">
               <PartyPopper size={32} className="text-emerald-200" />
               <h2 className="text-3xl md:text-4xl font-black uppercase tracking-widest">{nomeMesAtual}</h2>
             </div>
-            <span className="text-sm font-black uppercase tracking-widest bg-white text-emerald-700 px-4 py-2 rounded-md shadow-sm">
+            <span className="text-sm font-black uppercase tracking-widest bg-card text-emerald-700 px-4 py-2 rounded-md shadow-sm">
               Mês Atual
             </span>
           </div>
@@ -72,18 +72,18 @@ export default async function AniversariantesPublicPage() {
           <div className="p-6 md:p-8 bg-gradient-to-b from-emerald-50/50 to-white">
             {aniversariantesMesAtual.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-slate-400 font-bold text-lg uppercase tracking-widest">Poxa, nenhum aniversariante este mês.</p>
+                <p className="text-muted-foreground font-bold text-lg uppercase tracking-widest">Poxa, nenhum aniversariante este mês.</p>
               </div>
             ) : (
               <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {aniversariantesMesAtual.map((aluno) => (
-                  <li key={aluno.id} className="flex items-center gap-4 p-4 rounded-xl bg-white shadow-sm border border-emerald-100 hover:shadow-md hover:border-emerald-300 transition-all">
+                  <li key={aluno.id} className="flex items-center gap-4 p-4 rounded-xl bg-card shadow-sm border border-emerald-100 hover:shadow-md hover:border-emerald-300 transition-all">
                     <div className="flex flex-col items-center justify-center w-16 h-16 rounded-xl shrink-0 bg-emerald-100 text-emerald-700">
                       <span className="text-[10px] font-bold uppercase leading-none">Dia</span>
                       <span className="text-3xl font-black leading-none">{aluno.dia}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-black text-lg text-slate-800 truncate">{aluno.nome}</p>
+                      <p className="font-black text-lg text-foreground truncate">{aluno.nome}</p>
                       <div className="flex items-center gap-3 mt-1 flex-wrap">
                         <p className="text-xs font-bold text-emerald-600 flex items-center gap-1">
                           <Gift size={14} /> Parabéns!
@@ -106,11 +106,11 @@ export default async function AniversariantesPublicPage() {
         </div>
 
         <div className="flex items-center gap-6 pt-8 pb-4">
-          <div className="h-0.5 bg-slate-200 flex-1"></div>
-          <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+          <div className="h-0.5 bg-muted flex-1"></div>
+          <h3 className="text-sm font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
             Calendário Completo
           </h3>
-          <div className="h-0.5 bg-slate-200 flex-1"></div>
+          <div className="h-0.5 bg-muted flex-1"></div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -124,22 +124,22 @@ export default async function AniversariantesPublicPage() {
             return (
               <div 
                 key={nomeDoMes} 
-                className="rounded-2xl border-2 border-slate-200 flex flex-col overflow-hidden bg-white shadow-sm transition-all hover:shadow-md"
+                className="rounded-2xl border-2 border-border flex flex-col overflow-hidden bg-card shadow-sm transition-all hover:shadow-md"
               >
-                <div className="p-4 border-b-2 bg-slate-100 border-slate-200 text-slate-800">
+                <div className="p-4 border-b-2 bg-muted border-border text-foreground">
                   <h2 className="text-xl font-black uppercase tracking-widest text-center">{nomeDoMes}</h2>
                 </div>
 
                 <div className="p-4 flex-1">
                   <ul className="space-y-3">
                     {aniversariantes.map((aluno) => (
-                      <li key={aluno.id} className="flex items-center gap-4 p-2 rounded-lg hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-colors">
-                        <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl shrink-0 bg-slate-100 text-slate-600">
+                      <li key={aluno.id} className="flex items-center gap-4 p-2 rounded-lg hover:bg-muted border border-transparent hover:border-border transition-colors">
+                        <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl shrink-0 bg-muted text-muted-foreground">
                           <span className="text-[10px] font-bold uppercase leading-none">Dia</span>
                           <span className="text-xl font-black leading-none">{aluno.dia}</span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-slate-800 truncate">{aluno.nome}</p>
+                          <p className="font-bold text-foreground truncate">{aluno.nome}</p>
                           {aluno.instagram && (
                             <span className="text-[11px] font-bold text-pink-600 flex items-center gap-1 mt-0.5 select-all cursor-text">
                               <Instagram size={11} /> @{aluno.instagram}

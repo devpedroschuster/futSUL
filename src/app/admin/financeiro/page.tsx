@@ -2,6 +2,7 @@ import { createClient } from "@/utils/supabase/server";
 import { GeneratePaymentsButton } from "@/components/generate-payments-button";
 import { FinanceiroTableClient } from "@/components/financeiro-table-client";
 import { BatchExtraPaymentModal } from "@/components/batch-extra-payment-modal";
+import { getTableSettings } from "@/app/actions/table-settings";
 
 const PAGE_SIZE = 50;
 
@@ -116,15 +117,19 @@ export default async function FinanceiroPage({
     .eq("status", "active")
     .order("full_name", { ascending: true });
 
+  // ── Config de colunas visíveis/ordem (mesma fonte usada em
+  // /admin/configuracoes/tabela-financeiro) ──────────────────────────────────
+  const columns = await getTableSettings("financeiro");
+
   return (
     <div className="container mx-auto py-8 px-4 space-y-8">
 
-      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-l-4 border-black pl-4 mb-8">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-l-4 border-foreground pl-4 mb-8">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
+          <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase">
             Gestão Financeira
           </h1>
-          <p className="text-slate-500 font-medium mt-1">
+          <p className="text-muted-foreground font-medium mt-1">
             Monitore e filtre mensalidades e pagamentos extras da crew.
           </p>
         </div>
@@ -142,6 +147,7 @@ export default async function FinanceiroPage({
         currentPage={page}
         pageSize={PAGE_SIZE}
         initialFilters={{ nome, mes, status, tipo, orderBy, orderDir }}
+        initialColumnsConfig={columns}
       />
     </div>
   );

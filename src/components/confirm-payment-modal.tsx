@@ -54,13 +54,13 @@ export function ConfirmPaymentModal({ payment }: { payment: any }) {
           <div className="space-y-2">
             <Label>Data do Pagamento</Label>
             <Input name="paymentDate" type="date" defaultValue={today} required />
-            <p className="text-[10px] text-slate-500">A pasta do comprovante será organizada por esta data.</p>
+            <p className="text-[10px] text-muted-foreground">A pasta do comprovante será organizada por esta data.</p>
           </div>
 
           <div className="space-y-2">
             <Label>Nome da Pasta (Opcional)</Label>
             <Input name="folderName" placeholder="Ex: Uniforme, Matrícula..." />
-            <p className="text-[10px] text-slate-500">Se deixar vazio, usaremos o padrão (Mês/Ano ou Título da Taxa).</p>
+            <p className="text-[10px] text-muted-foreground">Se deixar vazio, usaremos o padrão (Mês/Ano ou Título da Taxa).</p>
           </div>
 
           <div className="space-y-2">

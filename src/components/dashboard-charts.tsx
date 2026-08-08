@@ -89,14 +89,14 @@ interface KPICardProps {
 }
 
 function KPICard({
-  label, value, subtext, accentClass, valueClass, icon, subtextClass = 'text-slate-400',
+  label, value, subtext, accentClass, valueClass, icon, subtextClass = 'text-muted-foreground',
 }: KPICardProps) {
   return (
     <Card className={`border-l-4 ${accentClass} shadow-sm`}>
       <CardHeader className="pb-1 pt-4 px-5">
-        <CardTitle className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between">
+        <CardTitle className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center justify-between">
           {label}
-          <span className="text-slate-300">{icon}</span>
+          <span className="text-muted-foreground">{icon}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-4">
@@ -114,8 +114,8 @@ function KPICard({
 function DayTooltip({ active, payload, label }: any) {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white border border-slate-200 rounded-md px-3 py-2 shadow-md text-sm space-y-1">
-        <p className="font-bold text-slate-700">Dia {label}</p>
+      <div className="bg-card border border-border rounded-md px-3 py-2 shadow-md text-sm space-y-1">
+        <p className="font-bold text-foreground">Dia {label}</p>
         {payload.map((entry: any) => (
           <p key={entry.dataKey} style={{ color: entry.color }} className="font-medium">
             {entry.name}: {formatBRL(entry.value)}
@@ -142,12 +142,12 @@ function FilterSelect({
 }) {
   return (
     <div className="flex items-center gap-2 shrink-0">
-      <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{label}</span>
+      <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className="text-xs border border-slate-200 rounded-md px-2 py-1.5 bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-slate-300"
+        className="text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground font-medium focus:outline-none focus:ring-2 focus:ring-border"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
@@ -350,8 +350,8 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
               : 'Nenhuma matrícula este mês'
           }
           accentClass="border-l-slate-800"
-          valueClass="text-slate-900"
-          subtextClass={kpis.novosMes > 0 ? 'text-emerald-500' : 'text-slate-400'}
+          valueClass="text-foreground"
+          subtextClass={kpis.novosMes > 0 ? 'text-emerald-500' : 'text-muted-foreground'}
           icon={<Users size={16} />}
         />
 
@@ -405,15 +405,15 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
       </div>
 
       {/* ── Card: Entradas por Dia de Vencimento ─────────────────────────── */}
-      <Card className="shadow-sm border-slate-200">
-        <CardHeader className="bg-slate-50 border-b pb-3">
+      <Card className="shadow-sm border-border">
+        <CardHeader className="bg-muted border-b pb-3">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
               <CardTitle className="text-sm font-black uppercase tracking-tight flex items-center gap-2">
-                <CalendarDays size={16} className="text-slate-500" />
+                <CalendarDays size={16} className="text-muted-foreground" />
                 Entradas por Dia de Vencimento
               </CardTitle>
-              <p className="text-xs text-slate-400 mt-1 font-medium">
+              <p className="text-xs text-muted-foreground mt-1 font-medium">
                 Valor esperado (pendente) vs. valor já recebido, agrupados pelo dia do mês
               </p>
             </div>
@@ -426,17 +426,17 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
               />
               {/* Totais */}
               <div className="shrink-0 text-right hidden sm:block">
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                   Esperado / Recebido
                 </p>
-                <p className="text-base font-black text-slate-800 leading-tight">
+                <p className="text-base font-black text-foreground leading-tight">
                   {formatBRL(totalEsperado)}
                   {' '}
                   <span className="text-emerald-600">/ {formatBRL(totalRecebidoDia)}</span>
                 </p>
                 {diaTopEntry.esperado > 0 && (
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Pico no dia <span className="font-bold text-slate-600">{diaTopEntry.dia}</span>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Pico no dia <span className="font-bold text-muted-foreground">{diaTopEntry.dia}</span>
                   </p>
                 )}
               </div>
@@ -445,7 +445,7 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
         </CardHeader>
         <CardContent className="pt-6">
           {diaVencimentoData.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-8">Nenhuma cobrança encontrada para o período.</p>
+            <p className="text-sm text-muted-foreground text-center py-8">Nenhuma cobrança encontrada para o período.</p>
           ) : (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={diaVencimentoData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
@@ -478,7 +478,7 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
       {/* ── Gráficos: Fluxo Anual + Extras ───────────────────────────────── */}
       {/* Filtro compartilhado para os dois gráficos mensais */}
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
           Gráficos Mensais
         </h2>
         <FilterSelect
@@ -492,8 +492,8 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
         {/* Taxas extras por mês */}
-        <Card className="shadow-sm border-slate-200">
-          <CardHeader className="bg-slate-50 border-b pb-4">
+        <Card className="shadow-sm border-border">
+          <CardHeader className="bg-muted border-b pb-4">
             <CardTitle className="text-sm font-black uppercase tracking-tight">
               Taxas Extras Confirmadas (Mensal)
             </CardTitle>
@@ -520,8 +520,8 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
         </Card>
 
         {/* Fluxo anual: recebido vs pendente */}
-        <Card className="shadow-sm border-slate-200">
-          <CardHeader className="bg-slate-50 border-b pb-4">
+        <Card className="shadow-sm border-border">
+          <CardHeader className="bg-muted border-b pb-4">
             <CardTitle className="text-sm font-black uppercase tracking-tight">
               Fluxo — Pago vs Pendente ({currentYear})
             </CardTitle>
@@ -555,14 +555,14 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
       </div>
 
       {/* ── Gráfico: Inadimplência — Últimos 12 meses ────────────────────── */}
-      <Card className="shadow-sm border-slate-200">
-        <CardHeader className="bg-slate-50 border-b pb-3">
+      <Card className="shadow-sm border-border">
+        <CardHeader className="bg-muted border-b pb-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle className="text-sm font-black uppercase tracking-tight">
                 Inadimplência — Histórico (12 meses)
               </CardTitle>
-              <p className="text-xs text-slate-400 mt-1 font-medium">
+              <p className="text-xs text-muted-foreground mt-1 font-medium">
                 Cobranças vencidas não pagas por mês de vencimento
               </p>
             </div>
@@ -575,7 +575,7 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
         </CardHeader>
         <CardContent className="pt-6">
           {inadimplenciaFiltrada.every((d) => d.valor === 0) ? (
-            <p className="text-sm text-slate-400 text-center py-10">
+            <p className="text-sm text-muted-foreground text-center py-10">
               Nenhuma inadimplência registrada no período. 🎉
             </p>
           ) : (
@@ -623,12 +623,12 @@ export function DashboardCharts({ payments, kpis }: DashboardChartsProps) {
           )}
 
           {inadimplenciaFiltro !== 'todos' && (
-            <div className="mt-4 pt-3 border-t border-slate-100 flex gap-6 text-xs">
+            <div className="mt-4 pt-3 border-t border-border flex gap-6 text-xs">
               {inadimplenciaFiltrada.map((d) => (
                 <div key={d.ym}>
-                  <p className="text-slate-400 font-medium uppercase tracking-widest">Valor em atraso</p>
+                  <p className="text-muted-foreground font-medium uppercase tracking-widest">Valor em atraso</p>
                   <p className="text-rose-600 font-black text-base mt-0.5">{formatBRL(d.valor)}</p>
-                  <p className="text-slate-400 mt-0.5">
+                  <p className="text-muted-foreground mt-0.5">
                     {d.alunos} aluno{d.alunos !== 1 ? 's' : ''} inadimplente{d.alunos !== 1 ? 's' : ''}
                   </p>
                 </div>

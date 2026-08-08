@@ -9,7 +9,7 @@ import 'react-quill-new/dist/quill.snow.css'
 // @ts-ignore
 const ReactQuill = dynamic(() => import('react-quill-new'), { 
   ssr: false, 
-  loading: () => <div className="p-4 text-xs text-slate-400 font-bold">Carregando editor...</div> 
+  loading: () => <div className="p-4 text-xs text-muted-foreground font-bold">Carregando editor...</div> 
 }) as any
 
 const COLORS = ['bg-amber-100', 'bg-rose-100', 'bg-blue-100', 'bg-emerald-100', 'bg-purple-100']
@@ -155,7 +155,7 @@ export function StickyBoard({ initialNotes }: { initialNotes: any[] }) {
     <>
       <div 
         ref={boardRef}
-        className="relative w-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-slate-50 border border-slate-300 rounded-xl shadow-inner"
+        className="relative w-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-muted border border-border rounded-xl shadow-inner"
         style={{ minHeight: `${maxBoardHeight}px`, transition: 'min-height 0.3s ease' }}
       >
         {notes.map(note => (
@@ -170,14 +170,14 @@ export function StickyBoard({ initialNotes }: { initialNotes: any[] }) {
               height: `${note.height || 250}px`,
               zIndex: note.z_index,
             }}
-            className={`absolute flex flex-col shadow-md hover:shadow-xl transition-shadow border border-black/10 rounded-sm overflow-hidden resize quill-post-it ${note.color}`}
+            className={`absolute flex flex-col shadow-md hover:shadow-xl transition-shadow border border-foreground/10 rounded-sm overflow-hidden resize quill-post-it ${note.color}`}
           >
             {/* BARRA SUPERIOR (Arrastar e Ações) */}
             <div 
               onPointerDown={(e) => handlePointerDown(e, note)}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              className="h-8 shrink-0 bg-black/5 hover:bg-black/10 flex justify-between items-center px-2 cursor-grab active:cursor-grabbing border-b border-black/5"
+              className="h-8 shrink-0 bg-foreground/5 hover:bg-foreground/10 flex justify-between items-center px-2 cursor-grab active:cursor-grabbing border-b border-foreground/5"
             >
               <div className="flex gap-1">
                 {COLORS.map(color => (
@@ -189,7 +189,7 @@ export function StickyBoard({ initialNotes }: { initialNotes: any[] }) {
                       handleLocalUpdate(note.id, { color });
                       handleSaveData(note.id, 'color', color);
                     }}
-                    className={`w-3 h-3 rounded-full border border-black/20 hover:scale-110 transition-transform ${color}`}
+                    className={`w-3 h-3 rounded-full border border-foreground/20 hover:scale-110 transition-transform ${color}`}
                   />
                 ))}
               </div>
@@ -200,7 +200,7 @@ export function StickyBoard({ initialNotes }: { initialNotes: any[] }) {
                   setNotes(notes.filter(n => n.id !== note.id));
                   deleteStickyNote(note.id);
                 }}
-                className="text-slate-400 hover:text-red-500 transition-colors"
+                className="text-muted-foreground hover:text-red-500 transition-colors"
               >
                 <Trash2 size={14} />
               </button>
@@ -228,7 +228,7 @@ export function StickyBoard({ initialNotes }: { initialNotes: any[] }) {
         ))}
         
         {notes.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-slate-400 font-medium pointer-events-none">
+          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground font-medium pointer-events-none">
             O mural está vazio. Clique em "Novo Adesivo" para começar.
           </div>
         )}

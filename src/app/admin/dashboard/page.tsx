@@ -150,11 +150,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="container mx-auto py-8 px-4 space-y-8">
-      <div className="border-l-4 border-black pl-4 mb-8">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
+      <div className="border-l-4 border-foreground pl-4 mb-8">
+        <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase">
           Painel de Controle
         </h1>
-        <p className="text-slate-500 font-medium">
+        <p className="text-muted-foreground font-medium">
           Visão geral do faturamento, inadimplência e fluxo de caixa.
         </p>
       </div>

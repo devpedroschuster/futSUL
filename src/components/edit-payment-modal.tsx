@@ -37,7 +37,7 @@ export function EditPaymentModal({ payment }: { payment: any }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-transparent hover:bg-slate-100 h-6 px-2 text-[9px] font-black uppercase tracking-widest text-slate-500 transition-colors">
+      <DialogTrigger className="inline-flex items-center justify-center rounded-md border border-border bg-transparent hover:bg-muted h-6 px-2 text-[9px] font-black uppercase tracking-widest text-muted-foreground transition-colors">
         Editar
       </DialogTrigger>
       <DialogContent>

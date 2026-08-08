@@ -32,10 +32,10 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
 
   return (
     <div className="container mx-auto py-10 px-4 space-y-8">
-      <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 border-l-4 border-black pl-4 mb-8">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 border-l-4 border-foreground pl-4 mb-8">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">{student.full_name}</h1>
+            <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase">{student.full_name}</h1>
 
             <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-sm ${student.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
               {student.status === 'active' ? 'Ativo' : 'Inativo'}
@@ -50,7 +50,7 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
               </span>
             )}
           </div>
-          <p className="text-slate-500 font-medium mt-1">Ficha cadastral completa e edição de dados.</p>
+          <p className="text-muted-foreground font-medium mt-1">Ficha cadastral completa e edição de dados.</p>
         </div>
         
         <div className="flex gap-2">
@@ -73,7 +73,7 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
               Este aluno possui um valor pendente de pagamentos anteriores. Esse valor será somado automaticamente na próxima vez que você Gerar Mensalidades.
             </p>
           </div>
-          <div className="bg-white px-6 py-3 border border-rose-200 text-center shrink-0 w-full sm:w-auto">
+          <div className="bg-card px-6 py-3 border border-rose-200 text-center shrink-0 w-full sm:w-auto">
             <span className="block text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1">Valor Devido</span>
             <span className="text-3xl font-black text-rose-600 tracking-tighter">
               R$ {Number(student.metadata?.saldo_devedor).toFixed(2)}
@@ -84,8 +84,8 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <Card className="shadow-sm border-slate-200">
-            <CardHeader className="bg-slate-50 border-b pb-4">
+          <Card className="shadow-sm border-border">
+            <CardHeader className="bg-muted border-b pb-4">
               <CardTitle className="text-lg">Editar Informações e Valores</CardTitle>
             </CardHeader>
             <CardContent className="pt-6">
@@ -95,21 +95,21 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="space-y-6">
-          <Card className="shadow-sm border-slate-200 h-full">
-            <CardHeader className="bg-slate-50 border-b pb-4">
+          <Card className="shadow-sm border-border h-full">
+            <CardHeader className="bg-muted border-b pb-4">
               <CardTitle className="text-lg">Dados Financeiros Atuais</CardTitle>
             </CardHeader>
             <CardContent className="pt-6 space-y-5">
               <div>
-                <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">
+                <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">
                   Mensalidade Base
                 </p>
-                <p className="text-3xl font-bold text-slate-800">
+                <p className="text-3xl font-bold text-foreground">
                   R$ {Number(student.metadata?.monthly_fee || student.metadata?.valor || 0).toFixed(2)}
                 </p>
               </div>
-              <div className="pt-4 border-t border-slate-100">
-                <p className="text-xs text-slate-500 uppercase font-bold tracking-wider mb-1">
+              <div className="pt-4 border-t border-border">
+                <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">
                   Dia de Vencimento
                 </p>
                 <div className="inline-flex items-center justify-center bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold text-sm">
@@ -126,8 +126,8 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-        <Card className="shadow-sm border-slate-200 overflow-hidden">
-          <CardHeader className="bg-slate-50 border-b pb-4">
+        <Card className="shadow-sm border-border overflow-hidden">
+          <CardHeader className="bg-muted border-b pb-4">
             <div className="flex justify-between items-center">
               <div>
                 <CardTitle className="text-xl">Histórico de Pagamentos</CardTitle>
@@ -158,14 +158,14 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
                 </TableRow>
               ) : (
                 payments.map((payment, index) => (
-                  <TableRow key={payment.id} className="hover:bg-slate-200 transition-colors">
+                  <TableRow key={payment.id} className="hover:bg-muted transition-colors">
                     
-                    <TableCell className="text-center text-xs font-bold text-slate-400 border-r border-slate-100">
+                    <TableCell className="text-center text-xs font-bold text-muted-foreground border-r border-border">
                       {index + 1}
                     </TableCell>
                     <TableCell className="pl-6">
                       <div className="flex flex-col gap-1">
-                        <span className="font-medium text-slate-700">{payment.title}</span>
+                        <span className="font-medium text-foreground">{payment.title}</span>
                         {payment.type === 'extra' ? (
                           <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 bg-purple-100 w-fit px-2 py-0.5 rounded-sm">
                             Taxa Extra
@@ -177,7 +177,7 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="font-semibold text-slate-700">
+                    <TableCell className="font-semibold text-foreground">
                       R$ {Number(payment.amount).toFixed(2)}
                     </TableCell>
                     <TableCell>
@@ -216,7 +216,7 @@ export default async function AlunoDetalhesPage({ params }: { params: Promise<{ 
                             Visualizar
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-400">-</span>
+                          <span className="text-xs text-muted-foreground">-</span>
                         )}
                       </div>
                     </TableCell>
